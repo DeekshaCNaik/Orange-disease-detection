@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Orange AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-hover: #ea580c;
+            --bg: #f8fafc;
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fceabb 0%, #f8b500 100%);
+            min-height: 100vh;
+            display: flex;
+            color: var(--text-main);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(12px);
+            border-right: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.05);
+            position: fixed;
+            height: 100vh;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 3rem;
+        }
+        
+        .brand i {
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: var(--text-muted);
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .spacer {
+            flex-grow: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 3rem;
+            flex-grow: 1;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .header {
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            color: #1e293b;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .header p {
+            color: #475569;
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            max-width: 900px;
+        }
+        
+        /* Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(249, 115, 22, 0.4);
+            border-radius: 20px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(249, 115, 22, 0.03);
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(249, 115, 22, 0.08);
+        }
+
+        .upload-icon {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #fb923c);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+            margin-top: 1.5rem;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(249, 115, 22, 0.4);
+        }
+
+        .preview-container {
+            margin-top: 1.5rem;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preview-img {
+            max-width: 250px;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 4px solid white;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.6s ease;
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        .prediction-badge {
+            background: linear-gradient(135deg, var(--primary), #fb923c);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+        }
+
+        .confidence-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .confidence-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .confidence-circle {
+            background: white;
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 2px solid rgba(249, 115, 22, 0.2);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.7);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .info-card.supplements {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(52, 211, 153, 0.05));
+            border-color: rgba(16, 185, 129, 0.3);
+            grid-column: 1 / -1; 
+        }
+        
+        .info-card.supplements p {
+            color: #065f46;
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .btn-buy {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 1rem;
+            padding: 8px 16px;
+            background: #059669;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover {
+            background: #047857;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+        }
+
+        .info-card h3 {
+            margin: 0 0 0.75rem 0;
+            font-size: 1.1rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-card.supplements h3 {
+            color: #059669;
+        }
+
+        .info-card p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fas fa-leaf"></i>
+            Orange AI
+        </div>
+        
+        <a href="/dashboard" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+        </a>
+        <a href="/ai_predictor" class="nav-link active">
+            <i class="fas fa-microscope"></i>
+            AI Disease Predictor
+        </a>
+        <a href="/history" class="nav-link">
+            <i class="fas fa-history"></i>
+            History
+        </a>
+        <a href="/supplements" class="nav-link">
+            <i class="fas fa-shopping-cart"></i>
+            Buy Supplements
+        </a>
+        
+        <div class="spacer"></div>
+        
+        <a href="/logout" class="nav-link" style="color: #ef4444;">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Intelligence Dashboard</h1>
+            <p>Upload a clear image of an orange to predict disease and get recommended supplements.</p>
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <!-- Upload Card -->
+            <div class="card">
+                <form action="/predict" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <div class="upload-area">
+                        <input type="file" name="file" id="imageInput" required onchange="previewImage()" accept="image/*">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <div class="upload-text">Drag & Drop or Click to Upload</div>
+                        <div class="upload-hint">Upload a JPG or PNG image of the leaf or fruit</div>
+                    </div>
+                    
+                    <div class="preview-container" id="previewContainer">
+                        <img id="preview" class="preview-img">
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="predictBtn" style="display: none;">
+                        <i class="fas fa-microscope" style="margin-right: 8px;"></i> Analyze Image
+                    </button>
+                    
+                    <!-- Include the existing image filename to maintain preview if already predicted -->
+                    {% if image %}
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function() {
+                           const preview = document.getElementById("preview");
+                           const previewContainer = document.getElementById("previewContainer");
+                           preview.src = "/static/uploads/{{ image }}";
+                           previewContainer.style.display = "block";
+                        });
+                    </script>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Results Card -->
+            {% if prediction %}
+            <div class="card results-section" id="reportToDownload">
+                <div class="result-header">
+                    <div class="prediction-badge">
+                        <i class="fas fa-check-circle"></i>
+                        {{ prediction }}
+                    </div>
+                    <div class="confidence-wrapper" style="flex-direction: row; align-items: center; gap: 20px;">
+                        <button onclick="downloadPDF()" class="btn-primary" style="margin-top: 0; padding: 10px 18px; font-size: 0.95rem; width: auto;" data-html2canvas-ignore="true">
+                            <i class="fas fa-file-pdf"></i> Download PDF
+                        </button>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                            <div class="confidence-label">Confidence</div>
+                            <div class="confidence-circle">
+                                {{ confidence }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3><i class="fas fa-info-circle" style="color: #3b82f6;"></i> Information</h3>
+                        <p>{{ info }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> Precautions</h3>
+                        <p>{{ precaution }}</p>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-medkit" style="color: #ef4444;"></i> Recommended Remedies</h3>
+                        <p>{{ remedy }}</p>
+                    </div>
+                    
+                    <div class="info-card supplements">
+                        <h3><i class="fas fa-seedling"></i> Recommended Supplements</h3>
+                        <p>{{ supplements }}</p>
+                        <a href="{{ supplement_link }}" target="_blank" class="btn-buy"><i class="fas fa-shopping-cart" style="margin-right: 6px;"></i> Buy on Amazon <i class="fas fa-external-link-alt" style="margin-left: 4px; font-size: 0.8em;"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <script>
+        function previewImage() {
+            const input = document.getElementById("imageInput");
+            const preview = document.getElementById("preview");
+            const previewContainer = document.getElementById("previewContainer");
+            const predictBtn = document.getElementById("predictBtn");
+            const file = input.files[0];
+
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                previewContainer.style.display = "block";
+                predictBtn.style.display = "block";
+            }
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('reportToDownload');
+            
+            // Configuration for html2pdf
+            const opt = {
+                margin:       0.4,
+                filename:     'Orange_AI_Prediction_Report.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: true },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
+            };
+
+            // Add a small delay to ensure rendering is complete before saving
+            setTimeout(() => {
+                html2pdf().set(opt).from(element).save();
+            }, 100);
+        }
+    </script>
+</body>
+</html>

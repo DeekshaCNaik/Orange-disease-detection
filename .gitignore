@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+.venv/
+env/
+**/.env
+
+# Database
+**/database.db
+*.sqlite3
+
+# Machine Learning / Large Files
+**/*.h5
+**/*.pkl
+**/dataset/
+
+# Text files / Outputs
+**/asins_output.txt
+**/asins_final.txt
+**/asins2.txt
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS Data
+.DS_Store
+Thumbs.db
